@@ -1,0 +1,23 @@
+{
+  "name": "kezi",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@12.28.0",
+  "scripts": {
+    "dev": "run-p --race --silent dev:*",
+    "dev:renderer": "pnpm -F @kezi/renderer dev",
+    "dev:desktop": "pnpm -F @kezi/desktop dev",
+    "build": "run-s --silent build:renderer build:desktop",
+    "build:renderer": "pnpm -F @kezi/renderer build",
+    "build:desktop": "pnpm -F @kezi/desktop build",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "lint": "eslint",
+    "lint:fix": "eslint --fix"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^10.0.0",
+    "eslint": "^10.16.0",
+    "npm-run-all2": "^9.1.0",
+    "typescript": "6.0.3"
+  }
+}
