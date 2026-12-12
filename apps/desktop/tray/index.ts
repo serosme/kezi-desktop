@@ -10,6 +10,7 @@ let tray: Tray | undefined
 export function createTray() {
   // 32×32，Electron 按 DPI 再缩到 16
   tray = new Tray(path.join(import.meta.dirname, '../assets/tray.png'))
+  tray.setToolTip(app.getName())
   refresh()
 
   // 菜单里没有 Open，窗口被关掉后靠单击唤起
