@@ -3,14 +3,14 @@ import { app, dialog } from 'electron'
 import { registerIpcHandlers } from './ipc/index.ts'
 import { startServer } from './server/index.ts'
 import { createTray } from './tray/index.ts'
-import { openWindow } from './windows/index.ts'
+import { openHomeWindow } from './windows/index.ts'
 
 // 重启时新老进程短暂共存，所以带 --relaunch 的那份跳过单实例检查
 if (!process.argv.includes('--relaunch') && !app.requestSingleInstanceLock()) {
   app.quit()
 }
 else {
-  app.on('second-instance', () => void openWindow('主窗口', '/'))
+  app.on('second-instance', () => void openHomeWindow())
 
   app.whenReady()
     .then(async () => {
@@ -19,7 +19,7 @@ else {
       registerIpcHandlers()
       createTray()
 
-      await openWindow('主窗口', '/', !general.silentStart)
+      await openHomeWindow(!general.silentStart)
     })
     .catch((error) => {
       dialog.showErrorBox('启动失败', String(error))

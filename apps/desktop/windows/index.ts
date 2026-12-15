@@ -12,10 +12,12 @@ const options: BrowserWindowConstructorOptions = {
   width: 1440,
   height: 900,
   titleBarStyle: 'hidden',
+  icon: fileURLToPath(new URL('../assets/icon.ico', import.meta.url)),
   webPreferences: {
     preload: fileURLToPath(new URL('../preload.cjs', import.meta.url)),
     contextIsolation: true,
     nodeIntegration: false,
+    backgroundThrottling: false,
   },
 }
 
@@ -50,6 +52,11 @@ export async function openWindow(name: string, path: string, show = true): Promi
   windows.set(name, win)
 
   await win.loadURL(new URL(path, APP_URL).href)
+}
+
+/** 主页；名字同时是托盘菜单里显示的名字 */
+export function openHomeWindow(show = true): Promise<void> {
+  return openWindow('主页', '/', show)
 }
 
 /** 存活的窗口，顺序即创建顺序 */

@@ -7,8 +7,15 @@ export interface OpenWindowPayload {
   show?: boolean
 }
 
+/** 渲染进程只负责触发，通知由主进程弹出 */
+export interface NotifyPayload {
+  title: string
+  body: string
+}
+
 /** preload 用 contextBridge 暴露给 window.electronAPI 的形状 */
 export interface ElectronAPI {
   openWindow: (payload: OpenWindowPayload) => Promise<void>
   hideWindow: () => Promise<void>
+  notify: (payload: NotifyPayload) => void
 }

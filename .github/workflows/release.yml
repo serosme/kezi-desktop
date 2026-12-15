@@ -52,7 +52,7 @@ jobs:
             "version": "$env:VERSION",
             "architecture": {
               "64bit": {
-                "url": "https://github.com/serosme/kezi/releases/latest/download/$($zip.Name)",
+                "url": "https://github.com/serosme/kezi-desktop/releases/latest/download/$($zip.Name)",
                 "hash": "$hash"
               }
             },

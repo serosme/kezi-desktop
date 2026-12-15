@@ -18,6 +18,11 @@ const groups = [
         icon: 'i-lucide-settings',
         onSelect: openSettings,
       },
+      {
+        label: '发送测试通知',
+        icon: 'i-lucide-bell',
+        onSelect: () => window.electronAPI.notify({ title: '测试通知', body: '这是一条测试通知' }),
+      },
     ],
   },
 ]

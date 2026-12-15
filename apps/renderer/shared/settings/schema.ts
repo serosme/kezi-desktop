@@ -10,7 +10,7 @@ const settingsSchema = {
         silentStart: {
           type: 'boolean',
           title: '静默启动',
-          description: '启动时隐藏主窗口，仅在系统托盘保留图标',
+          description: '启动时隐藏主页，仅在系统托盘保留图标',
           default: false,
         },
       },

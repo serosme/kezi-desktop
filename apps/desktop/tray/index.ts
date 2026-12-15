@@ -2,7 +2,7 @@ import type { BrowserWindow, MenuItemConstructorOptions } from 'electron'
 import path from 'node:path'
 import process from 'node:process'
 import { app, Menu, Tray } from 'electron'
-import { getWindows, openWindow, showDevTools } from '../windows/index.ts'
+import { getWindows, openHomeWindow, showDevTools } from '../windows/index.ts'
 
 let tray: Tray | undefined
 
@@ -14,7 +14,7 @@ export function createTray() {
   refresh()
 
   // 菜单里没有 Open，窗口被关掉后靠单击唤起
-  tray.on('click', () => void openWindow('主窗口', '/'))
+  tray.on('click', () => void openHomeWindow())
 
   app.on('browser-window-created', (_event, win) => {
     win.on('closed', () => setImmediate(refresh))
