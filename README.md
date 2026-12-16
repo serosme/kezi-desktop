@@ -36,7 +36,14 @@ pnpm build
 - `apps/renderer/package.json`：修改 `name`（`@kezi/renderer`）。
 - 根 `package.json`：修改 `name`，以及 `dev:*`、`build:*` 里的 `-F @kezi/...` 过滤条件。
 - 窗口名与托盘菜单显示名在 `apps/desktop/windows/index.ts` 的 `openHomeWindow()` 中，当前为「主页」，改这一处即可。
-- `productName` 不只影响显示名：它还决定 `app.getName()`（托盘 tooltip）、设置目录 `~/.config/<productName>/config.json`、打包后的 exe 与 ZIP 名。改名后旧配置不会自动迁移，需要手动复制 `config.json`。
+- `productName` 不只影响显示名：它还决定 `app.getName()`、设置目录 `~/.config/<productName>/config.json`、打包后的 exe 与 ZIP 名。改名后旧配置不会自动迁移，需要手动复制 `config.json`。
+
+托盘提示和 Scoop 快捷方式会将产品名的首字母大写，其余字符保持原样。例如 `kezi` 显示为 `Kezi`，配置目录和可执行文件仍使用 `kezi` 和 `kezi.exe`。
+
+### 窗口与托盘
+
+- 点击窗口的关闭按钮或在托盘选择「隐藏」，窗口会留在后台。「关闭」会销毁该窗口，应用继续驻留托盘。单击托盘图标可再次打开主页。
+- 再次启动应用会唤起已有实例的主页。如果首次启动还在加载设置，主进程会等服务就绪后再显示主页。托盘「重启」启动的新进程同样会申请单实例锁。
 
 ### 端口
 
@@ -61,6 +68,15 @@ pnpm build
 - 当前 `asr` 组是示例业务字段，换成自己的字段。
 - `general.silentStart` 是与壳子耦合的示例字段：主进程启动时读取它，决定是否隐藏主页窗口。保留它就能继续使用静默启动。
 - `apps/renderer/app/app.vue` 挂载了 `SettingsModal` 与 `AppCommandPalette`，界面语言是 `zh_cn`。
+
+`app.vue` 在每个窗口中调用一次 `useSettings()`，负责加载设置、管理表单草稿和自动保存。其他组件通过 `useSavedSettings()` 读取当前窗口的共享状态，例如读取示例热词列表：
+
+```ts
+const settings = useSavedSettings()
+const hotwords = computed(() => settings.value.asr.hotwords)
+```
+
+首次加载完成前，组件会读到默认值。编辑停止 500 毫秒后提交草稿，保存成功后用接口返回的设置更新共享状态。多个窗口之间不会自动同步。业务组件应通过设置表单修改配置，直接修改共享状态不会保存到磁盘。
 
 ### 新增 IPC
 
@@ -87,14 +103,11 @@ pnpm build
 
 ### 发布配置
 
-`.github/workflows/release.yml` 里的项目相关值：
+推送到 `main` 会触发 `.github/workflows/release.yml`，构建 Windows x64 ZIP 并更新 `latest` 发布。创建衍生项目时，通常只需按「应用身份」修改包名与产品名。
 
-- 更新清单里的仓库地址：当前为 `serosme/kezi-desktop`；
-- 更新清单文件名：`kezi.json`；
-- 清单里的可执行文件与快捷键：`kezi.exe`、`Kezi`；
-- ZIP 产物路径：`apps/desktop/out/make/zip/win32/x64/*.zip`。
-
-如果新项目不使用这个更新清单格式，删掉「Generate manifest」步骤以及最后上传清单的参数即可。
+- 工作流从 `apps/desktop/package.json` 读取 `productName`，生成 `<productName>.json`，快捷方式指向 `<productName>.exe`。
+- 清单的下载地址使用当前 GitHub 服务器、仓库和 ZIP 文件名，SHA-256 由同一个 ZIP 计算。版本号取北京时间，格式为 `yyyyMMddHHmmss`。
+- 如果修改打包架构或输出目录，请同步调整清单的架构及 ZIP 查找路径 `apps/desktop/out/make/zip/win32/x64/*.zip`。
 
 ### 改完品牌后的自查
 

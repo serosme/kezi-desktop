@@ -17,12 +17,17 @@ const groups = Object.entries(schemaGroups).map(([groupKey, group]) => ({
   })),
 }))
 
-/** 设置页唯一的门面：读/写/重置分组 + 自动保存，页面不知道数据落在哪 */
+/** 当前窗口共享的已保存设置，表单草稿不会提前生效。 */
+export function useSavedSettings() {
+  return useState<Settings>('settings:saved', defaults)
+}
+
+/** 由根组件初始化一次，表单编辑独立的草稿。 */
 export function useSettings() {
   const { $api } = useNuxtApp()
-
+  const settings = useSavedSettings()
   const values = ref<Settings>(defaults())
-  const loading = ref(false)
+  const loading = ref(true)
 
   // 服务端当前持有的内容快照，用来判断是否真的需要发请求
   let saved = JSON.stringify(values.value)
@@ -48,11 +53,11 @@ export function useSettings() {
     }
   }
 
-  async function load() {
-    loading.value = true
+  onMounted(async () => {
     try {
       const data = await $api<Settings>('/api/settings')
-      values.value = data
+      settings.value = data
+      values.value = structuredClone(data)
       saved = JSON.stringify(data)
     }
     // 提示已由 plugins/api.ts 统一弹出，这里只需要把 loading 收尾
@@ -60,7 +65,7 @@ export function useSettings() {
     finally {
       loading.value = false
     }
-  }
+  })
 
   async function save() {
     if (saving)
@@ -71,7 +76,7 @@ export function useSettings() {
       // 保存期间又有改动就再存一轮；失败由拦截器提示，直接停
       let payload = JSON.stringify(values.value)
       while (payload !== saved) {
-        await $api('/api/settings', {
+        settings.value = await $api<Settings>('/api/settings', {
           method: 'PUT',
           // body 必须是快照：传响应式代理会在序列化前被改动，和 saved 脱钩
           body: JSON.parse(payload),
@@ -89,7 +94,8 @@ export function useSettings() {
   // values 每次都是整体替换，浅层 watch 就够
   watch(values, () => {
     clearTimeout(timer)
-    timer = setTimeout(() => void save(), SAVE_DELAY)
+    if (JSON.stringify(values.value) !== saved)
+      timer = setTimeout(() => void save(), SAVE_DELAY)
   })
 
   onScopeDispose(() => clearTimeout(timer))
@@ -100,6 +106,5 @@ export function useSettings() {
     read,
     set,
     resetGroup,
-    load,
   }
 }

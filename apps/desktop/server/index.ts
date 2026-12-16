@@ -15,6 +15,9 @@ export const APP_URL = `http://${APP_HOST}:${APP_PORT}`
 async function getSettings(): Promise<Settings> {
   const response = await fetch(`${APP_URL}/api/settings`)
 
+  if (!response.ok)
+    throw new Error(`设置接口返回 HTTP ${response.status}`)
+
   return await response.json() as Settings
 }
 
