@@ -38,7 +38,7 @@ pnpm build
 - 窗口名与托盘菜单显示名在 `apps/desktop/windows/index.ts` 的 `openHomeWindow()` 中，当前为「主页」，改这一处即可。
 - `productName` 不只影响显示名：它还决定 `app.getName()`、设置目录 `~/.config/<productName>/config.json`、打包后的 exe 与 ZIP 名。改名后旧配置不会自动迁移，需要手动复制 `config.json`。
 
-托盘提示和 Scoop 快捷方式会将产品名的首字母大写，其余字符保持原样。例如 `kezi` 显示为 `Kezi`，配置目录和可执行文件仍使用 `kezi` 和 `kezi.exe`。
+主页标题栏、托盘提示和 Scoop 快捷方式会将产品名的首字母大写，其余字符保持原样。例如 `kezi` 显示为 `Kezi`，配置目录和可执行文件仍使用 `kezi` 和 `kezi.exe`。
 
 ### 窗口与托盘
 
@@ -59,6 +59,8 @@ pnpm build
 
 当前只配了 Windows 打包；跨平台需要补 `.icns`/PNG 以及对应 Forge maker。
 
+默认主页的标题栏可拖动，右上角按钮隐藏当前窗口。替换主页时保留标题栏的 `[app-region:drag]`，按钮等交互元素使用 `[app-region:no-drag]`，这样点击时不会拖动窗口。
+
 ### 页面与设置
 
 - `apps/renderer/app/pages/index.vue`、`apps/renderer/app/pages/test.vue`：占位/演示页，换成自己的页面。
@@ -73,10 +75,15 @@ pnpm build
 
 ```ts
 const settings = useSavedSettings()
+const loading = useSettingsLoading()
 const hotwords = computed(() => settings.value.asr.hotwords)
 ```
 
-首次加载完成前，组件会读到默认值。编辑停止 500 毫秒后提交草稿，保存成功后用接口返回的设置更新共享状态。多个窗口之间不会自动同步。业务组件应通过设置表单修改配置，直接修改共享状态不会保存到磁盘。
+首次加载完成前，组件会读到默认值。显示「尚未配置」等提示时，先等 `loading.value` 变为 `false`，避免打开窗口时闪过错误提示。加载失败时也会结束等待，由 API 插件显示错误。子组件只需读取共享状态，无需再次调用 `useSettings()`。
+
+主进程在 `await startServer()` 后可从 `apps/desktop/server/index.ts` 导入 `getSettings`。每次 `await getSettings()` 都会读取当前已保存的设置。
+
+编辑停止 500 毫秒后提交草稿，保存成功后用接口返回的设置更新共享状态。多个窗口之间不会自动同步。业务组件应通过设置表单修改配置，直接修改共享状态不会保存到磁盘。
 
 ### 新增 IPC
 
@@ -87,6 +94,39 @@ const hotwords = computed(() => settings.value.asr.hotwords)
 3. `apps/desktop/ipc/index.ts` 注册对应的 `ipcMain` handler。
 
 不要关闭 `contextIsolation` 或打开 `nodeIntegration`；`preload` 新增的方法要同步更新共享类型。
+
+### 主进程向窗口推送状态
+
+例如，主进程可在任务进度改变时调用 `win.webContents.send('task:progress', percent)`。只向需要该数据的应用窗口发送。将下面的方法签名加入 `ElectronAPI`。
+
+```ts
+export interface ElectronAPI {
+  onProgress: (callback: (percent: number) => void) => () => void
+}
+```
+
+在 `preload.cjs` 的 `api` 对象中实现该方法。只传递进度数值，通道名固定在 preload 内。取消订阅时用同一个函数引用移除监听。
+
+```js
+const api = {
+  onProgress(callback) {
+    /** @param {Electron.IpcRendererEvent} _event @param {number} percent */
+    const listener = (_event, percent) => callback(percent)
+    ipcRenderer.on('task:progress', listener)
+    return () => ipcRenderer.removeListener('task:progress', listener)
+  },
+}
+```
+
+在 Vue 组件的 `<script setup>` 中订阅，组件销毁时自动清理。
+
+```ts
+const progress = ref(0)
+const unsubscribe = window.electronAPI.onProgress(value => progress.value = value)
+onScopeDispose(unsubscribe)
+```
+
+此示例只接收后续变化。如果重开窗口时也要显示当前进度，先注册监听，再通过固定的 IPC 通道请求主进程返回当前值。
 
 ### 通知
 
@@ -100,6 +140,14 @@ const hotwords = computed(() => settings.value.asr.hotwords)
 - 主进程直接运行 TypeScript（`apps/desktop/package.json` 的 `main` 是 `index.ts`）；preload 必须是 `.cjs`，由 `@ts-check` 校验。不要随意加需要额外编译步骤的 TS 配置。
 - 主页窗口 `backgroundThrottling: false` 禁止 Chromium 在窗口隐藏时降频，供后台计时器/网络使用；如果新应用隐藏后不需要跑后台任务，可以去掉。
 - 若新应用不需要托盘常驻，需同时调整 `apps/desktop/windows/index.ts` 的关闭拦截、`windows` 的 `window-all-closed` 处理，以及 `apps/desktop/tray/index.ts`，否则关闭窗口后进程不会退出。
+
+#### 检查提升到工作区根目录的依赖
+
+本项目使用 `nodeLinker: hoisted`。桌面进程在开发时能从根目录的 `node_modules` 加载模块，但 Forge 从 `apps/desktop` 打包，ZIP 生成成功也可能缺少这些模块。
+
+1. 把运行时依赖声明在 `apps/desktop/package.json` 的 `dependencies` 中。构建后检查 `apps/desktop/out/<productName>-win32-x64/resources/app/node_modules/`，包括间接依赖和目标平台的原生二进制。
+2. 如果有依赖被提升且漏打包，可在 `apps/desktop/forge.config.ts` 的 `hooks.packageAfterPrune` 中用 `node:fs/promises` 的 `cp` 递归复制所需模块到 `buildPath/node_modules`。按目标平台和架构选择对应的原生包，升级依赖后重新核对。
+3. 把 ZIP 解压到仓库外，启动 exe 并实际调用相关功能，避免误用开发目录中的依赖。
 
 ### 发布配置
 

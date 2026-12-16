@@ -12,7 +12,7 @@ const APP_PORT = 2070
 export const APP_URL = `http://${APP_HOST}:${APP_PORT}`
 
 // 设置的真源在渲染端，主进程只按需取值
-async function getSettings(): Promise<Settings> {
+export async function getSettings(): Promise<Settings> {
   const response = await fetch(`${APP_URL}/api/settings`)
 
   if (!response.ok)
