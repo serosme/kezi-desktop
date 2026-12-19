@@ -17,7 +17,7 @@
 
 在 [pages](../apps/renderer/app/pages/) 下创建 Vue 页面。参考[主页](../apps/renderer/app/pages/index.vue)打开独立窗口或发送通知，参考[测试页](../apps/renderer/app/pages/test.vue)自定义标题栏。
 
-窗口按名称复用。标题栏的 × 隐藏窗口，托盘的「关闭」销毁窗口，「退出」结束应用。后台窗口保留 `backgroundThrottling: false`。
+窗口按名称复用。标题栏的 × 隐藏窗口，托盘菜单中的 `Close` 销毁窗口，`Quit` 结束应用。后台窗口保留 `backgroundThrottling: false`。
 
 ## 新增设置
 

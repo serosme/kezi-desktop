@@ -1,7 +1,7 @@
 export default defineNuxtPlugin((nuxtApp) => {
   function fail(description: string) {
     nuxtApp.runWithContext(() => {
-      useToast().add({ title: '请求失败', description, color: 'error' })
+      useToast().add({ title: 'Request failed', description, color: 'error' })
     })
   }
 

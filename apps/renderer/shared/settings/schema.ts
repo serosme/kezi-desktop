@@ -19,26 +19,26 @@ interface Group {
 
 const schema = {
   general: {
-    title: '常规',
+    title: 'General',
     fields: {
       silentStart: {
         type: 'boolean',
-        title: '静默启动',
+        title: 'Start Hidden',
         default: false,
       },
     },
   },
   example: {
-    title: '示例',
+    title: 'Example',
     fields: {
       text: {
         type: 'string',
-        title: '文本',
+        title: 'Text',
         default: '',
       },
       tags: {
         type: 'array',
-        title: '标签',
+        title: 'Tags',
         default: [],
       },
     },

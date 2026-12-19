@@ -28,7 +28,7 @@ async function getSettings(): Promise<Settings> {
       continue
     }
     if (!response.ok)
-      throw new Error(`读取设置失败 (HTTP ${response.status})`)
+      throw new Error(`Failed to load settings (HTTP ${response.status})`)
     return await response.json() as Settings
   }
 }

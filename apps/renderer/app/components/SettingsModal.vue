@@ -8,7 +8,7 @@ const { values, loading } = useSettings()
 <template>
   <UModal
     v-model:open="settingsOpen"
-    title="设置"
+    title="Settings"
     :ui="{
       content: 'w-[70vw] max-w-none h-[70vh]',
       body: 'flex-1 min-h-0 p-0 sm:p-0',
@@ -16,7 +16,7 @@ const { values, loading } = useSettings()
   >
     <template #body>
       <div v-if="loading" class="grid h-full place-items-center text-muted">
-        正在读取设置…
+        Loading settings…
       </div>
       <div v-else-if="values" class="h-full space-y-6 overflow-y-auto p-4 sm:p-6 scrollbar-none">
         <UCard v-for="(group, groupKey) in settingsSchema" :key="groupKey" :ui="{ body: 'p-0 sm:p-0' }">
@@ -50,7 +50,7 @@ const { values, loading } = useSettings()
               <UInputTags
                 v-else-if="field.type === 'array'"
                 v-model="values[groupKey][fieldKey] as string[]"
-                placeholder="输入后回车添加"
+                placeholder="Type and press Enter"
                 class="w-64 shrink-0"
               />
               <UInput
