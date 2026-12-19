@@ -1,6 +1,6 @@
-# kezi-desktop
+# 壳子
 
-壳子是基于 Electron Forge、Nuxt 和 Nuxt UI 的 Windows 桌面应用脚手架。内置单实例、托盘常驻、设置持久化和桌面通知。
+基于 Electron Forge、Nuxt 和 Nuxt UI 的 Windows 桌面应用脚手架。内置单实例、托盘常驻、设置持久化和桌面通知。
 
 ## 使用
 
