@@ -10,6 +10,7 @@
     "typecheck": "nuxt typecheck"
   },
   "dependencies": {
+    "@iconify-json/lucide": "^1.2.168",
     "@nuxt/ui": "^4.13.2",
     "nuxt": "^4.7.1",
     "tailwindcss": "^4.3.5"

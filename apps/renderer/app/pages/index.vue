@@ -1,18 +1,23 @@
 <script setup lang="ts">
-const { displayName } = useAppConfig()
-const api = window.electronAPI
+function openTestPage() {
+  void window.electronAPI.openWindow({ name: '测试页', path: '/test' })
+}
+
+function sendNotification() {
+  window.electronAPI.notify({ title: '测试通知', body: '这是一条桌面通知。' })
+}
 </script>
 
 <template>
-  <div class="grid min-h-screen grid-rows-[auto_1fr_3.5rem]">
-    <header class="flex items-center gap-2 px-5 py-3 [app-region:drag]">
-      <span class="mr-auto font-semibold tracking-wide">{{ displayName }}</span>
-      <button aria-label="隐藏到托盘" class="size-8 rounded-md hover:bg-elevated [app-region:no-drag]" @click="api.hideWindow()">
-        <svg viewBox="0 0 16 16" class="mx-auto size-4" stroke="currentColor"><path d="M3 3L13 13M13 3L3 13" /></svg>
-      </button>
-    </header>
-    <p class="flex items-center justify-center gap-1.5 text-sm text-muted">
-      连按两次 <UKbd value="shift" /> 打开命令面板
-    </p>
+  <div class="relative h-screen">
+    <AppTitleBar class="absolute inset-x-0 top-0 z-10" />
+    <main class="flex h-full flex-col items-center justify-center gap-3 px-5">
+      <UButton class="w-40 justify-start gap-2 pl-9" size="lg" icon="i-lucide-app-window" @click="openTestPage">
+        打开页面
+      </UButton>
+      <UButton class="w-40 justify-start gap-2 pl-9" size="lg" color="neutral" variant="outline" icon="i-lucide-bell" @click="sendNotification">
+        发送通知
+      </UButton>
+    </main>
   </div>
 </template>

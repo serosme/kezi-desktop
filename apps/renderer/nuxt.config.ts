@@ -14,7 +14,6 @@ export default defineNuxtConfig({
 
   ssr: false,
 
-  // node-listener 只导出 listener，端口由主进程传；serveStatic 必须自开，否则 _nuxt 静态资源 404
   nitro: {
     preset: 'node-listener',
     serveStatic: true,

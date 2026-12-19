@@ -19,7 +19,6 @@ else {
 
   app.whenReady()
     .then(async () => {
-      // 设置接口由渲染服务提供，必须先起服务
       const { general } = await startServer()
       registerIpcHandlers()
       createTray()

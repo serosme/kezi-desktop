@@ -1,11 +1,8 @@
-<script setup lang="ts">
-function hide() {
-  void window.electronAPI.hideWindow()
-}
-</script>
-
 <template>
-  <div class="flex h-screen items-center justify-center">
-    <UButton color="neutral" variant="subtle" label="隐藏窗口" @click="hide" />
+  <div class="relative h-screen">
+    <AppTitleBar title="测试页" class="absolute inset-x-0 top-0 z-10" />
+    <main class="grid h-full place-items-center">
+      测试页面
+    </main>
   </div>
 </template>

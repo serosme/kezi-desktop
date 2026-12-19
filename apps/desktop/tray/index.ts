@@ -57,7 +57,6 @@ function relaunch() {
 
 /** 每个窗口一个子菜单 + 进程级操作 */
 function refresh() {
-  // will-quit 之后延后的 refresh 可能仍在排队，不能再碰托盘
   if (!tray || tray.isDestroyed())
     return
 
