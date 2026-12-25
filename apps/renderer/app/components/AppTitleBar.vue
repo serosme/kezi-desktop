@@ -13,7 +13,7 @@ const api = window.electronAPI
       </span>
       {{ title ?? appTitle }}
     </div>
-    <div class="flex items-center gap-3 sm:gap-5 [app-region:no-drag]">
+    <div class="flex items-center gap-5 [app-region:no-drag]">
       <slot />
       <UButton
         icon="i-lucide-x"

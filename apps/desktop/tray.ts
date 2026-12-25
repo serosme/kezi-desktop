@@ -49,11 +49,6 @@ function windowMenu(win: BrowserWindow): MenuItemConstructorOptions[] {
   ]
 }
 
-function relaunch() {
-  app.relaunch()
-  app.quit()
-}
-
 /** 为每个窗口生成子菜单，并添加进程级操作。 */
 function refresh() {
   if (!tray || tray.isDestroyed())
@@ -69,7 +64,13 @@ function refresh() {
     template.push({ type: 'separator' })
 
   template.push(
-    { label: '重启', click: relaunch },
+    {
+      label: '重启',
+      click: () => {
+        app.relaunch()
+        app.quit()
+      },
+    },
     {
       label: '退出',
       click: () => app.quit(),

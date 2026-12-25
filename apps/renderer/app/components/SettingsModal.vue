@@ -3,7 +3,7 @@ import { defaults } from '#settings'
 
 const { open, values, edit } = useSettings()
 
-const fieldUi = { root: 'place-items-center px-4 py-3 sm:px-6', wrapper: 'min-w-0' }
+const fieldUi = { root: 'place-items-center px-6 py-3', wrapper: 'min-w-0' }
 </script>
 
 <template>
@@ -12,7 +12,7 @@ const fieldUi = { root: 'place-items-center px-4 py-3 sm:px-6', wrapper: 'min-w-
     title="设置"
     :ui="{
       content: 'w-[70vw] max-w-none h-[70vh]',
-      body: 'flex-1 min-h-0 p-0 sm:p-0',
+      body: 'flex-1 min-h-0 p-0',
     }"
   >
     <UButton
@@ -23,8 +23,8 @@ const fieldUi = { root: 'place-items-center px-4 py-3 sm:px-6', wrapper: 'min-w-
       title="设置"
     />
     <template #body>
-      <div class="h-full space-y-6 overflow-y-auto p-4 sm:p-6 scrollbar-none">
-        <UCard :ui="{ body: 'p-0 sm:p-0' }">
+      <div class="h-full space-y-6 overflow-y-auto p-6 scrollbar-none">
+        <UCard :ui="{ body: 'p-0' }">
           <template #header>
             <div class="flex items-center justify-between">
               <h2 class="font-semibold text-highlighted">
@@ -48,7 +48,7 @@ const fieldUi = { root: 'place-items-center px-4 py-3 sm:px-6', wrapper: 'min-w-
           </UFormField>
         </UCard>
 
-        <UCard :ui="{ body: 'divide-y divide-default p-0 sm:p-0' }">
+        <UCard :ui="{ body: 'divide-y divide-default p-0' }">
           <template #header>
             <div class="flex items-center justify-between">
               <h2 class="font-semibold text-highlighted">
