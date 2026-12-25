@@ -11,7 +11,7 @@ kezi 是基于 Electron Forge、Nuxt 和 Nuxt UI 的 Windows 桌面应用脚手�
 从 kezi 派生新应用时，通常按以下顺序调整：
 
 1. 修改三个 `package.json` 中的包名、`productName` 和脚本过滤条件。
-2. 为新应用分配独立的开发端口。
+2. 保持默认开发端口 `3000`，需要与其他应用同时开发时再调整端口。
 3. 替换 `icon.ico` 和 `tray.png` 图标。
 4. 按业务需要调整主题、页面、设置和通知功能。
 5. 删除不再使用的示例页面和示例设置。
@@ -28,7 +28,7 @@ kezi 是基于 Electron Forge、Nuxt 和 Nuxt UI 的 Windows 桌面应用脚手�
 
 ## 修改端口
 
-开发环境使用 Nuxt 默认端口 `3000`，显式端口只配置在[窗口模块](../apps/desktop/windows.ts)的 `devUrl`。如果更换端口，需要同步修改渲染端 `dev` 脚本的 `--port`。仅开发环境需要端口。正式版通过 `nuxt generate` 生成静态文件，Forge 仅复制 `.output/public`，窗口统一加载 `public/index.html`。
+开发环境默认使用 Nuxt 的 `3000` 端口，窗口通过[窗口模块](../apps/desktop/windows.ts)中的 `devUrl` 访问，渲染端 `dev` 脚本不重复配置端口。只有多个应用需要同时开发时，才需要更换端口；更换时同步修改 `devUrl` 和渲染端 `dev` 脚本的 `--port`。正式版通过 `nuxt generate` 生成静态文件，Forge 仅复制 `.output/public`，窗口统一加载 `public/index.html`，不需要配置端口。
 
 ## 替换图标
 
@@ -67,7 +67,21 @@ kezi 是基于 Electron Forge、Nuxt 和 Nuxt UI 的 Windows 桌面应用脚手�
 
 ### 界面图标
 
-页面图标统一使用 Lucide 的 `i-lucide-*` 名称，依赖 `@iconify-json/lucide`。`nuxt.config.ts` 中设置 `icon.provider: 'none'` 和 `icon.clientBundle.scan: true`，构建时扫描并内联页面使用的图标，正式版不会请求 Iconify API。新增图标时直接使用 Lucide 名称并保留该配置。
+页面图标统一使用 Lucide 的 `i-lucide-*` 名称，依赖 `@iconify-json/lucide`。`nuxt.config.ts` 中设置 `icon.provider: 'none'` 和 `icon.clientBundle.scan: true`，构建时扫描并内联渲染端 `.vue` 等文件中的图标，正式版不会请求 Iconify API。
+
+图标名称应直接写在 `.vue` 文件中，例如模板的 `icon` 属性或组件脚本中的常量。不要把界面图标放在主进程或普通 `.ts` 文件中，`scan: true` 不会扫描这些位置。确实需要从主进程或动态数据返回图标时，才需要在 `icon.clientBundle.icons` 中显式列出，格式为 `lucide:图标名`：
+
+```ts
+export default defineNuxtConfig({
+  icon: {
+    provider: 'none',
+    clientBundle: {
+      icons: ['lucide:server'],
+      scan: true,
+    },
+  },
+})
+```
 
 ## 修改主题
 
