@@ -1,65 +1,84 @@
 <script setup lang="ts">
-import { defaults, settingsSchema } from '#shared/settings/schema'
+import { defaults } from '#settings'
 
-const settingsOpen = useSettingsOpen()
-const { values, loading } = useSettings()
+const { open, values, edit } = useSettings()
+
+const fieldUi = { root: 'place-items-center px-4 py-3 sm:px-6', wrapper: 'min-w-0' }
 </script>
 
 <template>
   <UModal
-    v-model:open="settingsOpen"
-    title="Settings"
+    v-model:open="open"
+    title="设置"
     :ui="{
       content: 'w-[70vw] max-w-none h-[70vh]',
       body: 'flex-1 min-h-0 p-0 sm:p-0',
     }"
   >
+    <UButton
+      icon="i-lucide-settings"
+      color="neutral"
+      variant="ghost"
+      aria-label="设置"
+      title="设置"
+    />
     <template #body>
-      <div v-if="loading" class="grid h-full place-items-center text-muted">
-        Loading settings…
-      </div>
-      <div v-else-if="values" class="h-full space-y-6 overflow-y-auto p-4 sm:p-6 scrollbar-none">
-        <UCard v-for="(group, groupKey) in settingsSchema" :key="groupKey" :ui="{ body: 'p-0 sm:p-0' }">
+      <div class="h-full space-y-6 overflow-y-auto p-4 sm:p-6 scrollbar-none">
+        <UCard :ui="{ body: 'p-0 sm:p-0' }">
           <template #header>
-            <div class="flex items-start justify-between gap-3">
-              <h2 class="text-base font-semibold text-highlighted">
-                {{ group.title }}
+            <div class="flex items-center justify-between">
+              <h2 class="font-semibold text-highlighted">
+                通用
               </h2>
               <UButton
                 icon="i-lucide-rotate-ccw"
                 color="neutral"
                 variant="ghost"
                 size="xs"
-                @click="values[groupKey] = defaults()[groupKey]"
+                aria-label="重置通用设置"
+                @click="edit({ general: defaults().general })"
               />
             </div>
           </template>
+          <UFormField label="静默启动" orientation="horizontal" :ui="fieldUi">
+            <USwitch
+              :model-value="values.general.silentStart"
+              @update:model-value="edit({ general: { silentStart: $event } })"
+            />
+          </UFormField>
+        </UCard>
 
-          <div class="divide-y divide-default">
-            <UFormField
-              v-for="(field, fieldKey) in group.fields"
-              :key="fieldKey"
-              :label="field.title"
-              orientation="horizontal"
-              :ui="{ root: 'place-items-center px-4 py-3 sm:px-6', wrapper: 'min-w-0' }"
-            >
-              <USwitch
-                v-if="field.type === 'boolean'"
-                v-model="values[groupKey][fieldKey] as boolean"
+        <UCard :ui="{ body: 'divide-y divide-default p-0 sm:p-0' }">
+          <template #header>
+            <div class="flex items-center justify-between">
+              <h2 class="font-semibold text-highlighted">
+                示例
+              </h2>
+              <UButton
+                icon="i-lucide-rotate-ccw"
+                color="neutral"
+                variant="ghost"
+                size="xs"
+                aria-label="重置示例设置"
+                @click="edit({ example: defaults().example })"
               />
-              <UInputTags
-                v-else-if="field.type === 'array'"
-                v-model="values[groupKey][fieldKey] as string[]"
-                placeholder="Type and press Enter"
-                class="w-64 shrink-0"
-              />
-              <UInput
-                v-else
-                v-model="values[groupKey][fieldKey] as string"
-                class="w-64 shrink-0"
-              />
-            </UFormField>
-          </div>
+            </div>
+          </template>
+          <UFormField label="文本" orientation="horizontal" :ui="fieldUi">
+            <UInput
+              :model-value="values.example.text"
+              class="w-64 shrink-0"
+              @update:model-value="edit({ example: { text: $event } })"
+            />
+          </UFormField>
+          <UFormField label="标签" orientation="horizontal" :ui="fieldUi">
+            <UInputTags
+              :model-value="values.example.tags"
+              placeholder="输入内容后按回车添加"
+              class="w-64 shrink-0"
+              @update:model-value="edit({ example: { tags: $event } })"
+            />
+          </UFormField>
         </UCard>
       </div>
     </template>

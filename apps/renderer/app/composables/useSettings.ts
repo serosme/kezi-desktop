@@ -1,77 +1,44 @@
-import type { Settings, SettingsDraft } from '#shared/settings/schema'
-import { defaults } from '#shared/settings/schema'
+import type { SettingsPatch } from '#settings'
+import { mergeSettings } from '#settings'
 
-const SAVE_DELAY = 500
-
-export function useSavedSettings() {
-  return useState<Settings>('settings:saved', defaults)
-}
-
-export function useSettingsLoading() {
-  return useState('settings:loading', () => true)
-}
-
-export function useSettingsOpen() {
-  return useState('settings:open', () => false)
-}
-
+// 示例表单只暂存当前窗口正在编辑的字段，其余字段由主进程同步。
 export function useSettings() {
-  const { $api } = useNuxtApp()
-  const settings = useSavedSettings()
-  const values = ref<SettingsDraft>()
-  const loading = useSettingsLoading()
-  const settingsOpen = useSettingsOpen()
-  const snapshot = computed(() => JSON.stringify(values.value))
-  let saved: string | undefined
-  let saving = false
-  let timer: ReturnType<typeof setTimeout> | undefined
+  const state = useAppState()
+  const save = useSaveSettings()
+  const open = ref(false)
+  const pending = shallowRef<SettingsPatch>({})
+  const values = computed(() => mergeSettings(toRaw(state.value.settings), pending.value))
+  let timer: ReturnType<typeof setTimeout>
 
-  onMounted(async () => {
-    try {
-      const data = await $api<Settings>('/api/settings', { retry: 0 })
-      settings.value = data
-      values.value = structuredClone(data)
-      saved = snapshot.value
-    }
-    catch {}
-    finally {
-      loading.value = false
-    }
-  })
-
-  async function save() {
+  async function flush() {
     clearTimeout(timer)
-    if (saving || !values.value)
-      return
-
-    saving = true
-    try {
-      while (snapshot.value !== saved) {
-        const payload = snapshot.value
-        settings.value = await $api<Settings>('/api/settings', {
-          method: 'PUT',
-          body: JSON.parse(payload),
-        })
-        saved = payload
-      }
-    }
-    catch {}
-    finally {
-      saving = false
-    }
+    const changes = pending.value
+    if (Object.keys(changes).length && await save(changes) && pending.value === changes)
+      pending.value = {}
   }
 
-  watch(snapshot, (current) => {
+  function edit(changes: SettingsPatch) {
+    const next = { ...pending.value }
+    for (const key of Object.keys(changes) as (keyof SettingsPatch)[]) {
+      next[key] = {
+        ...next[key],
+        ...changes[key],
+      }
+    }
+    pending.value = next
     clearTimeout(timer)
-    if (!saving && current !== saved)
-      timer = setTimeout(save, SAVE_DELAY)
+    timer = setTimeout(flush, 500)
+  }
+
+  watch(open, (visible) => {
+    if (!visible)
+      void flush()
+  })
+  window.addEventListener('beforeunload', flush)
+  onScopeDispose(() => {
+    window.removeEventListener('beforeunload', flush)
+    void flush()
   })
 
-  watch(settingsOpen, (open) => {
-    if (!open)
-      void save()
-  })
-  onScopeDispose(() => clearTimeout(timer))
-
-  return { values, loading }
+  return { open, values, edit }
 }

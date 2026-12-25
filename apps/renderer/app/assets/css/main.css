@@ -1,6 +1,20 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
+:root {
+  --ui-primary: black;
+}
+
+.dark {
+  --ui-primary: white;
+}
+
+:focus-visible,
+:focus-visible::before,
+*:has(*:focus-visible) {
+  outline: none;
+}
+
 @layer base {
   button:not(:disabled),
   [role='button']:not(:disabled) {

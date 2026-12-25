@@ -1,31 +1,49 @@
+import { fileURLToPath } from 'node:url'
 import desktop from '../desktop/package.json'
+
+const appName = desktop.productName
+const appTitle = appName.charAt(0).toUpperCase() + appName.slice(1)
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-10-05',
 
-  /** 产品名只在 desktop/package.json 定义，也决定设置文件目录 */
-  runtimeConfig: {
-    appName: desktop.productName,
+  ssr: false,
+
+  app: {
+    cdnURL: './',
+    head: {
+      title: appTitle,
+      htmlAttrs: {
+        lang: 'zh-CN',
+      },
+    },
+  },
+
+  router: {
+    options: {
+      hashMode: true,
+    },
+  },
+
+  experimental: {
+    appManifest: false,
+  },
+
+  alias: {
+    '#settings': fileURLToPath(new URL('../desktop/schema.ts', import.meta.url)),
   },
 
   appConfig: {
-    displayName: desktop.productName.charAt(0).toUpperCase() + desktop.productName.slice(1),
+    appTitle,
   },
 
-  ssr: false,
-
-  nitro: {
-    preset: 'node-listener',
-    serveStatic: true,
-  },
+  modules: ['@nuxt/ui'],
 
   ui: {
     fonts: false,
   },
 
   css: ['~/assets/css/main.css'],
-
-  modules: ['@nuxt/ui'],
 
   devtools: {
     enabled: false,

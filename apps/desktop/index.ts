@@ -1,8 +1,10 @@
 import { app, dialog } from 'electron'
-import { registerIpcHandlers } from './ipc/index.ts'
-import { startServer } from './server/index.ts'
-import { createTray } from './tray/index.ts'
-import { openHomeWindow } from './windows/index.ts'
+import { registerIpcHandlers } from './ipc.ts'
+import { readSettings } from './settings.ts'
+import { createTray } from './tray.ts'
+import { openHomeWindow, waitForDevServer } from './windows.ts'
+
+app.commandLine.appendSwitch('lang', 'zh-CN')
 
 if (!app.requestSingleInstanceLock()) {
   app.quit()
@@ -19,15 +21,20 @@ else {
 
   app.whenReady()
     .then(async () => {
-      const { general } = await startServer()
-      registerIpcHandlers()
+      if (!app.isPackaged)
+        await waitForDevServer()
+
+      const state = {
+        settings: readSettings(),
+      }
+      registerIpcHandlers(state)
       createTray()
 
       ready = true
-      await openHomeWindow(showRequested || !general.silentStart)
+      await openHomeWindow(showRequested || !state.settings.general.silentStart)
     })
     .catch((error) => {
-      dialog.showErrorBox('Startup failed', String(error))
+      dialog.showErrorBox('启动失败', String(error))
       app.quit()
     })
 }

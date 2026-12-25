@@ -33,7 +33,8 @@ jobs:
         id: manifest
         shell: pwsh
         run: |
-          $productName = (Get-Content -Raw apps/desktop/package.json | ConvertFrom-Json).productName
+          $desktop = Get-Content -Raw apps/desktop/package.json | ConvertFrom-Json
+          $productName = $desktop.productName
           $shortcut = $productName.Substring(0, 1).ToUpperInvariant() + $productName.Substring(1)
           $cst = [TimeZoneInfo]::FindSystemTimeZoneById('China Standard Time')
           $now = [TimeZoneInfo]::ConvertTimeFromUtc([DateTime]::UtcNow, $cst)

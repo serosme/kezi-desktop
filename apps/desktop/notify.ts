@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process'
 import process from 'node:process'
-import { app } from 'electron'
+import { appTitle } from './name.ts'
 
 const script = `
 $ErrorActionPreference = 'Stop'
@@ -14,10 +14,9 @@ $manager::CreateToastNotifier($env:TOAST_APP).Show($toast)
 `
 
 export function notify(title: string, body: string) {
-  const name = app.getName()
   const env = {
     ...process.env,
-    TOAST_APP: name.charAt(0).toUpperCase() + name.slice(1),
+    TOAST_APP: appTitle,
     TOAST_TITLE: title,
     TOAST_BODY: body,
   }

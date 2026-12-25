@@ -1,19 +1,24 @@
-/** 渲染层 → 主进程的 IPC 契约；只能 type-only 引用，desktop 打包产物里没有 renderer */
+import type { Settings, SettingsPatch } from '../../desktop/schema.ts'
+
+export interface State {
+  settings: Settings
+}
+
 export interface OpenWindowPayload {
-  /** 窗口身份，同时是托盘菜单里显示的名字 */
   name: string
   path: string
 }
 
-/** 渲染进程只负责触发，通知由主进程弹出 */
 export interface NotifyPayload {
   title: string
   body: string
 }
 
-/** preload 用 contextBridge 暴露给 window.electronAPI 的形状 */
 export interface ElectronAPI {
+  notify: (payload: NotifyPayload) => void
   openWindow: (payload: OpenWindowPayload) => Promise<void>
   hideWindow: () => Promise<void>
-  notify: (payload: NotifyPayload) => void
+  getState: () => Promise<State>
+  onState: (listener: (changes: Partial<State>) => void) => () => void
+  saveSettings: (changes?: SettingsPatch) => Promise<void>
 }

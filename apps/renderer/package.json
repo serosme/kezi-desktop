@@ -5,8 +5,8 @@
   "private": true,
   "scripts": {
     "prepare": "nuxt prepare",
-    "dev": "nuxt dev --no-tui --strictPort --port 2070",
-    "build": "nuxt build",
+    "dev": "nuxt dev --no-tui --strictPort",
+    "build": "nuxt generate",
     "typecheck": "nuxt typecheck"
   },
   "dependencies": {
