@@ -65,6 +65,10 @@ kezi 是基于 Electron Forge、Nuxt 和 Nuxt UI 的 Windows 桌面应用脚手�
 
 可以使用 Electron Canvas、ImageMagick 或其他支持 SVG 直接输出的工具完成转换。转换后检查 `icon.ico` 是否包含多个尺寸，并确认 `tray.png` 为 32×32 且背景透明。
 
+### 界面图标
+
+页面图标统一使用 Lucide 的 `i-lucide-*` 名称，依赖 `@iconify-json/lucide`。`nuxt.config.ts` 中设置 `icon.provider: 'none'` 和 `icon.clientBundle.scan: true`，构建时扫描并内联页面使用的图标，正式版不会请求 Iconify API。新增图标时直接使用 Lucide 名称并保留该配置。
+
 ## 修改主题
 
 [app.config.ts](../apps/renderer/app/app.config.ts) 集中定义界面配色。Nuxt UI 默认使用 Slate 中性色和蓝色、绿色、蓝色、黄色、红色状态色。`ui.colors` 将 `primary` 设为内置的 `neutral` 色阶，供主色渐变和透明度使用；黑色无法作为多档色板配置，因此在 `main.css` 中通过 `--ui-primary: black` 和 `.dark` 下的 `--ui-primary: white` 定义黑白主色。修改 `ui.colors` 可以更换色板，应用主题随系统明暗模式切换，组件使用 Nuxt UI 语义色。
